@@ -22,6 +22,7 @@ const PILLARS = [
 
 export function Philosophy() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const dividerRef = useRef<HTMLDivElement | null>(null);
   const supportRef = useRef<HTMLDivElement | null>(null);
@@ -43,6 +44,24 @@ export function Philosophy() {
       gsap.set(dividerRef.current, { scaleX: 0, transformOrigin: 'left center' });
       gsap.set(supportRef.current, { y: 26, opacity: 0 });
       gsap.set(pillars, { y: 18, opacity: 0 });
+
+      // Subtle depth emergence as Hero O-portal opens into Philosophy
+      if (innerRef.current) {
+        gsap.fromTo(
+          innerRef.current,
+          { scale: 0.94 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 85%',
+              end: 'top top',
+              scrub: true,
+            },
+          }
+        );
+      }
 
       // Staggered entrance reveal
       const tl = gsap.timeline({
@@ -118,9 +137,9 @@ export function Philosophy() {
       ref={sectionRef}
       id="philosophy"
       aria-labelledby="philosophy-heading"
-      className="relative border-t border-white/[0.13] bg-[#050505] px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-44"
+      className="relative z-10 border-t border-white/[0.13] bg-[#050505] px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-40"
     >
-      <div className="mx-auto max-w-[1600px]">
+      <div ref={innerRef} className="mx-auto max-w-[1600px] will-change-transform">
         <SectionIdentifier
           code="01"
           label="THE PHILOSOPHY"

@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { BRAND } from '../config/brand';
 import { useLenis } from '../hooks/useLenis';
-import { useIsDesktop, usePrefersReducedMotion } from '../hooks/useMediaQuery';
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { FrameMarks } from './FramePrimitives';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +15,18 @@ interface HeroProps {
 
 export function Hero({ ready }: HeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const frameLayerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const zoomStageRef = useRef<HTMLDivElement | null>(null);
+  const developORef = useRef<HTMLSpanElement | null>(null);
+  const portalRingRef = useRef<HTMLDivElement | null>(null);
+  const line1WrapRef = useRef<HTMLSpanElement | null>(null);
+  const line3WrapRef = useRef<HTMLSpanElement | null>(null);
+  const topMicroRowRef = useRef<HTMLDivElement | null>(null);
+  const supportRowRef = useRef<HTMLDivElement | null>(null);
+  const bottomBarRef = useRef<HTMLDivElement | null>(null);
+
   const imageWrapRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const frameBorderRef = useRef<HTMLDivElement | null>(null);
@@ -25,22 +36,24 @@ export function Hero({ ready }: HeroProps) {
   const scrollDotRef = useRef<HTMLSpanElement | null>(null);
 
   const { scrollTo } = useLenis();
-  const isDesktop = useIsDesktop();
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // Entrance Choreography synced after preloader
   useEffect(() => {
     if (!ready) return;
     const section = sectionRef.current;
-    if (!section) return;
-
-    if (prefersReducedMotion) return;
+    if (!section || prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
       const lines = lineRefs.current.filter(Boolean);
       const metas = metaRefs.current.filter(Boolean);
 
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+      const tl = gsap.timeline({
+        defaults: { ease: 'power4.out' },
+        onComplete: () => {
+          ScrollTrigger.refresh();
+        },
+      });
 
       gsap.set(lines, { yPercent: 110, opacity: 0 });
       gsap.set(metas, { y: 14, opacity: 0 });
@@ -49,7 +62,7 @@ export function Hero({ ready }: HeroProps) {
       gsap.set(imageWrapRef.current, { clipPath: 'inset(12% 8% 12% 8%)', opacity: 0 });
       gsap.set(imageRef.current, { scale: 1.18 });
 
-      // Stage 1: Visual installation & DEVFRAME frame reveal
+      // Stage 1: Visual installation & frame reveal
       tl.to(imageWrapRef.current, {
         clipPath: 'inset(0% 0% 0% 0%)',
         opacity: 1,
@@ -124,50 +137,210 @@ export function Hero({ ready }: HeroProps) {
     return () => ctx.revert();
   }, [prefersReducedMotion, ready]);
 
-  // Scroll-linked parallax & smooth hero exit
+  // Scroll-linked zoom portal into the letter "O" of DEVELOP -> reveal Philosophy
   useEffect(() => {
-    if (prefersReducedMotion || !isDesktop) return;
+    if (prefersReducedMotion) return;
     const section = sectionRef.current;
-    if (!section) return;
+    const stage = zoomStageRef.current;
+    const letterO = developORef.current;
+    const backdrop = backdropRef.current;
+    const portalRing = portalRingRef.current;
+    if (!section || !stage || !letterO || !backdrop || !portalRing) return;
+
+    let metrics = { originX: 0, originY: 0, dx: 0, dy: 0 };
+
+    const measurePortalTarget = () => {
+      const prevTransform = stage.style.transform;
+      const developLine = lineRefs.current[1];
+      const prevLineTransform = developLine ? developLine.style.transform : '';
+
+      stage.style.transform = 'none';
+      if (developLine) developLine.style.transform = 'none';
+
+      const stageRect = stage.getBoundingClientRect();
+      const oRect = letterO.getBoundingClientRect();
+      const oCenterX = oRect.left + oRect.width / 2;
+      const oCenterY = oRect.top + oRect.height / 2;
+
+      metrics = {
+        originX: oCenterX - stageRect.left,
+        originY: oCenterY - stageRect.top,
+        dx: window.innerWidth / 2 - oCenterX,
+        dy: window.innerHeight / 2 - oCenterY,
+      };
+
+      if (developLine) developLine.style.transform = prevLineTransform;
+      stage.style.transform = prevTransform;
+      gsap.set(stage, {
+        transformOrigin: `${metrics.originX}px ${metrics.originY}px`,
+      });
+    };
 
     const ctx = gsap.context(() => {
-      gsap.to(imageRef.current, {
-        yPercent: 14,
-        scale: 1.12,
-        ease: 'none',
+      measurePortalTarget();
+
+      const fadeGroup = [
+        frameLayerRef.current,
+        topMicroRowRef.current,
+        supportRowRef.current,
+        bottomBarRef.current,
+      ].filter(Boolean);
+      const flankLines = [line1WrapRef.current, line3WrapRef.current].filter(Boolean);
+
+      const portalProxy = { rx: 0, ry: 0 };
+
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: 'bottom top',
-          scrub: true,
+          end: '+=100%',
+          pin: true,
+          pinSpacing: false,
+          scrub: 0.75,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: measurePortalTarget,
+          onUpdate: (self) => {
+            section.style.pointerEvents = self.progress > 0.96 ? 'none' : 'auto';
+          },
         },
       });
 
-      gsap.to(contentRef.current, {
-        yPercent: -8,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
+      // 1) Fade secondary Hero layers & flank lines so WE DEVELOP.'s "O" isolates cleanly
+      tl.fromTo(
+        fadeGroup,
+        { opacity: 1, y: 0 },
+        {
+          opacity: 0,
+          y: -18,
+          duration: 0.28,
+          ease: 'power2.out',
         },
-      });
+        0
+      )
+        .fromTo(
+          flankLines,
+          { opacity: 1 },
+          {
+            opacity: 0,
+            duration: 0.26,
+            ease: 'power2.out',
+          },
+          0.02
+        )
+        // 2) Center the "O" of DEVELOP in the viewport while scaling into it
+        .to(
+          stage,
+          {
+            x: () => metrics.dx,
+            y: () => metrics.dy,
+            scale: 5.2,
+            duration: 0.38,
+            ease: 'power2.inOut',
+          },
+          0
+        )
+        // 3) Accelerate deep through the counter of the "O"
+        .to(
+          stage,
+          {
+            scale: 34,
+            duration: 0.45,
+            ease: 'power2.in',
+          },
+          0.38
+        )
+        .to(
+          stage,
+          {
+            opacity: 0,
+            duration: 0.22,
+            ease: 'power1.out',
+          },
+          0.62
+        )
+        // 4) Open the radial elliptical portal inside the "O" to reveal Philosophy beneath
+        .to(
+          portalProxy,
+          {
+            rx: 145,
+            ry: 165,
+            duration: 0.65,
+            ease: 'power2.in',
+            onUpdate: () => {
+              backdrop.style.setProperty('--portal-rx', `${portalProxy.rx}vmax`);
+              backdrop.style.setProperty('--portal-ry', `${portalProxy.ry}vmax`);
+            },
+          },
+          0.35
+        )
+        // 5) Crisp vector condensed-O aperture ring framing the emerging Philosophy section
+        .fromTo(
+          portalRing,
+          { xPercent: -50, yPercent: -50, scale: 0.14, opacity: 0 },
+          { xPercent: -50, yPercent: -50, scale: 1, opacity: 0.9, duration: 0.25, ease: 'power2.out' },
+          0.34
+        )
+        .to(
+          portalRing,
+          {
+            xPercent: -50,
+            yPercent: -50,
+            scale: 12,
+            opacity: 0,
+            duration: 0.42,
+            ease: 'power2.in',
+          },
+          0.58
+        );
     }, sectionRef);
 
-    return () => ctx.revert();
-  }, [isDesktop, prefersReducedMotion]);
+    ScrollTrigger.addEventListener('refreshInit', measurePortalTarget);
+
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (!active) return;
+      measurePortalTarget();
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      active = false;
+      ScrollTrigger.removeEventListener('refreshInit', measurePortalTarget);
+      ctx.revert();
+    };
+  }, [prefersReducedMotion]);
 
   return (
     <section
       ref={sectionRef}
       id="hero"
       aria-label="LOREM IPSUM Studio Introduction"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#050505] px-5 pb-6 pt-24 sm:px-8 sm:pb-8 sm:pt-28 lg:px-12"
+      className="relative z-20 flex min-h-[100svh] flex-col justify-between overflow-hidden bg-transparent px-5 pb-6 pt-24 sm:px-8 sm:pb-8 sm:pt-28 lg:px-12"
     >
+      {/* Dynamic Portal Backdrop (#050505 outside, opens through the letter O) */}
+      <div
+        ref={backdropRef}
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(ellipse var(--portal-rx, 0px) var(--portal-ry, 0px) at 50% 50%, transparent 99%, #050505 100%)',
+        }}
+        className="pointer-events-none absolute inset-0 z-0"
+      />
+
+      {/* Vector Condensed-O Aperture Ring for razor-sharp portal edges at extreme zoom */}
+      <div
+        ref={portalRingRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-30 h-[44vh] w-[24vh] rounded-[999px] border-[3px] border-[#F5F5F5]/85 opacity-0 will-change-transform sm:h-[58vh] sm:w-[32vh]"
+      />
+
       {/* Background Monochrome Architectural Visual + Signature Framing */}
-      <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1600px] px-5 pt-44 sm:px-8 sm:pt-40 lg:px-12">
+      <div
+        ref={frameLayerRef}
+        className="pointer-events-none absolute inset-0 z-[1] mx-auto max-w-[1600px] px-5 pt-44 sm:px-8 sm:pt-40 lg:px-12"
+      >
         <div
           ref={frameBorderRef}
           className="relative ml-auto h-[38vh] w-full border border-white/[0.13] sm:h-[54vh] lg:w-[64%]"
@@ -205,7 +378,7 @@ export function Hero({ ready }: HeroProps) {
         className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between"
       >
         {/* Top Microcopy Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 sm:pt-4">
+        <div ref={topMicroRowRef} className="flex flex-wrap items-center justify-between gap-4 pt-2 sm:pt-4">
           <p
             ref={(el) => {
               metaRefs.current[1] = el;
@@ -226,41 +399,43 @@ export function Hero({ ready }: HeroProps) {
 
         {/* Center Monumental Typography */}
         <div className="my-auto py-10 sm:py-12">
-          <h1 className="font-display text-[18vw] font-bold uppercase leading-[0.86] tracking-[-0.025em] sm:text-[14vw] lg:text-[11.2vw] xl:text-[10.4vw]">
-            <span className="block overflow-hidden pb-1">
-              <span
-                ref={(el) => {
-                  lineRefs.current[0] = el;
-                }}
-                className="block text-[#F5F5F5] will-change-transform"
-              >
-                WE DESIGN.
+          <div ref={zoomStageRef} className="relative">
+            <h1 className="font-display text-[18vw] font-bold uppercase leading-[0.86] tracking-[-0.025em] sm:text-[14vw] lg:text-[11.2vw] xl:text-[10.4vw]">
+              <span ref={line1WrapRef} className="block overflow-hidden pb-1">
+                <span
+                  ref={(el) => {
+                    lineRefs.current[0] = el;
+                  }}
+                  className="block text-[#F5F5F5] will-change-transform"
+                >
+                  WE DESIGN.
+                </span>
               </span>
-            </span>
-            <span className="block overflow-hidden pb-1">
-              <span
-                ref={(el) => {
-                  lineRefs.current[1] = el;
-                }}
-                className="text-outline-heavy block will-change-transform"
-              >
-                WE DEVELOP.
+              <span className="block overflow-hidden pb-1">
+                <span
+                  ref={(el) => {
+                    lineRefs.current[1] = el;
+                  }}
+                  className="text-outline-heavy block will-change-transform"
+                >
+                  WE DEVEL<span ref={developORef} className="inline-block">O</span>P.
+                </span>
               </span>
-            </span>
-            <span className="block overflow-hidden pb-1">
-              <span
-                ref={(el) => {
-                  lineRefs.current[2] = el;
-                }}
-                className="block text-[#F5F5F5] will-change-transform"
-              >
-                WE DEFINE.
+              <span ref={line3WrapRef} className="block overflow-hidden pb-1">
+                <span
+                  ref={(el) => {
+                    lineRefs.current[2] = el;
+                  }}
+                  className="block text-[#F5F5F5] will-change-transform"
+                >
+                  WE DEFINE.
+                </span>
               </span>
-            </span>
-          </h1>
+            </h1>
+          </div>
 
           {/* Supporting Headline & Statement */}
-          <div className="mt-8 grid grid-cols-1 items-end gap-6 sm:mt-10 lg:grid-cols-12">
+          <div ref={supportRowRef} className="mt-8 grid grid-cols-1 items-end gap-6 sm:mt-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <div
                 ref={dividerRef}
@@ -291,12 +466,13 @@ export function Hero({ ready }: HeroProps) {
         </div>
 
         {/* Bottom Navigation Bar */}
-        <div
-          ref={(el) => {
-            metaRefs.current[5] = el;
-          }}
-          className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.13] pt-5"
-        >
+        <div ref={bottomBarRef}>
+          <div
+            ref={(el) => {
+              metaRefs.current[5] = el;
+            }}
+            className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.13] pt-5"
+          >
           <button
             type="button"
             onClick={() => scrollTo('#philosophy')}
@@ -326,6 +502,7 @@ export function Hero({ ready }: HeroProps) {
             <span>{BRAND.year}</span>
             <ArrowRight className="h-3 w-3" />
             <span className="text-[#929292]">{BRAND.name}.</span>
+          </div>
           </div>
         </div>
       </div>
