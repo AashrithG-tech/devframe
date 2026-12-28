@@ -133,7 +133,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div
       ref={containerRef}
       role="status"
-      aria-label="Loading DEVFRAME Studio"
+      aria-label="Loading LOREM IPSUM Studio"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
       className="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-[#050505] px-6"
     >
@@ -142,7 +142,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <div
           ref={frameRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-8 -inset-y-5 border border-white/30 sm:-inset-x-12 sm:-inset-y-7"
+          className="pointer-events-none absolute -inset-x-6 -inset-y-5 border border-white/30 sm:-inset-x-12 sm:-inset-y-7"
         >
           <span className="absolute -left-[3px] -top-[3px] h-2.5 w-2.5 border-l border-t border-[#F5F5F5]" />
           <span className="absolute -right-[3px] -top-[3px] h-2.5 w-2.5 border-r border-t border-[#F5F5F5]" />
@@ -150,9 +150,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <span className="absolute -bottom-[3px] -right-[3px] h-2.5 w-2.5 border-b border-r border-[#F5F5F5]" />
         </div>
 
-        {/* DEVFRAME Wordmark */}
+        {/* Brand Wordmark */}
         <div className="overflow-hidden py-1">
-          <div className="flex items-center font-grotesk text-3xl font-semibold tracking-[0.26em] text-[#F5F5F5] sm:text-5xl">
+          <div className="flex items-center font-grotesk text-2xl font-semibold tracking-[0.2em] text-[#F5F5F5] sm:text-5xl sm:tracking-[0.26em]">
             {letters.map((char, idx) => (
               <span
                 key={`${char}-${idx}`}
@@ -161,7 +161,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
                 }}
                 className="inline-block will-change-transform"
               >
-                {char}
+                {char === ' ' ? '\u00A0' : char}
               </span>
             ))}
           </div>

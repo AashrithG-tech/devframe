@@ -108,7 +108,7 @@ export function About() {
                   VIEWFINDER // 35MM
                 </span>
                 <span className="absolute -bottom-2.5 right-4 bg-[#050505] px-2 font-mono-meta text-[9px] uppercase tracking-[0.22em] text-[#929292]">
-                  DEVFRAME STUDIO
+                  LOREM IPSUM STUDIO
                 </span>
               </div>
 
@@ -140,7 +140,7 @@ export function About() {
             <div className="mt-10 h-[1px] w-full bg-white/[0.15]" aria-hidden="true" />
 
             <p className="mt-8 font-sans-body text-base leading-[1.8] text-[#D9D9D9] sm:text-lg">
-              DEVFRAME is an independent creative and digital studio combining strategic thinking,
+              LOREM IPSUM is an independent creative and digital studio combining strategic thinking,
               refined aesthetics, and modern web engineering. We partner with founders, emerging
               ventures, and established brands to shape digital experiences that command attention
               through clarity rather than noise.

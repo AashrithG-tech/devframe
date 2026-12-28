@@ -163,7 +163,7 @@ export function Philosophy() {
               <div ref={supportRef} className="space-y-6">
                 <p className="font-sans-body text-base leading-[1.75] text-[#D9D9D9] sm:text-lg">
                   We believe the best digital experiences come from the intersection of creativity,
-                  technology and thoughtful execution. At DEVFRAME, every detail matters — from the
+                  technology and thoughtful execution. At LOREM IPSUM, every detail matters — from the
                   first concept to the final interaction.
                 </p>
                 <p className="font-sans-body text-sm leading-[1.75] text-[#929292]">

@@ -68,7 +68,7 @@ export function Navbar() {
             href="/"
             onClick={handleLogoClick}
             className="group flex items-baseline gap-3.5 focus-visible:outline-none"
-            aria-label="DEVFRAME Home"
+            aria-label="LOREM IPSUM Home"
           >
             <span className="relative flex items-center font-grotesk text-sm font-semibold tracking-[0.26em] text-[#F5F5F5] sm:text-base">
               <span

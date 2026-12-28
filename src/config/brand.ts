@@ -24,31 +24,31 @@ export interface BrandConfig {
 }
 
 export const BRAND: BrandConfig = {
-  name: 'DEVFRAME',
+  name: 'LOREM IPSUM',
   descriptor: 'DIGITAL CREATIVE STUDIO',
   preloaderDescriptor: 'INDEPENDENT DIGITAL STUDIO',
   tagline: 'DIGITAL EXPERIENCES. BUILT WITH INTENT.',
   location: 'BASED IN INDIA · WORKING WORLDWIDE',
   year: '2026',
-  // Replace with DEVFRAME's official studio contact email
-  email: 'hello@devframe.studio',
+  // Replace with LOREM IPSUM's official studio contact email
+  email: 'hello@loremipsum.studio',
   emailIsPlaceholder: true,
   socials: [
     {
       label: 'INSTAGRAM',
-      handle: '@devframe.studio',
+      handle: '@loremipsum.studio',
       href: '#contact',
       isPlaceholder: true,
     },
     {
       label: 'LINKEDIN',
-      handle: 'DEVFRAME Studio',
+      handle: 'Lorem Ipsum Studio',
       href: '#contact',
       isPlaceholder: true,
     },
     {
       label: 'BEHANCE',
-      handle: 'behance.net/devframe',
+      handle: 'behance.net/loremipsum',
       href: '#contact',
       isPlaceholder: true,
     },

@@ -120,13 +120,13 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Monumental DEVFRAME Wordmark with Animated Frame around FRAME */}
+        {/* Monumental LOREM IPSUM Wordmark with Animated Frame around IPSUM */}
         <div className="my-12 flex items-center justify-center py-4 sm:my-16">
           <div
-            aria-label="DEVFRAME"
-            className="flex select-none items-center font-display text-[17vw] font-bold uppercase leading-[0.82] tracking-[-0.02em] sm:text-[15.5vw] lg:text-[14vw]"
+            aria-label="LOREM IPSUM"
+            className="flex select-none items-center font-display text-[13.5vw] font-bold uppercase leading-[0.82] tracking-[-0.02em] sm:text-[12.5vw] lg:text-[11.5vw]"
           >
-            <span className="text-[#F5F5F5]">DEV</span>
+            <span className="mr-3 text-[#F5F5F5] sm:mr-5">LOREM</span>
             <span className="relative inline-block px-2 sm:px-4">
               <span
                 ref={frameBoxRef}
@@ -135,7 +135,7 @@ export function Footer() {
               >
                 <FrameMarks size="md" opacityClass="border-[#F5F5F5]" />
               </span>
-              <span className="text-outline-heavy relative z-10">FRAME</span>
+              <span className="text-outline-heavy relative z-10">IPSUM</span>
             </span>
           </div>
         </div>

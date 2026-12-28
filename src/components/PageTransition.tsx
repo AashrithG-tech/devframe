@@ -117,7 +117,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
           <span className="absolute -bottom-1.5 -left-1.5 h-3 w-3 border-b border-l border-[#F5F5F5]" />
           <span className="absolute -bottom-1.5 -right-1.5 h-3 w-3 border-b border-r border-[#F5F5F5]" />
           <span className="font-mono-meta text-[11px] uppercase tracking-[0.32em] text-[#F5F5F5]">
-            DEVFRAME
+            LOREM IPSUM
           </span>
         </div>
       </div>

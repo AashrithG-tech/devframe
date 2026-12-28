@@ -163,7 +163,7 @@ export function Hero({ ready }: HeroProps) {
     <section
       ref={sectionRef}
       id="hero"
-      aria-label="DEVFRAME Studio Introduction"
+      aria-label="LOREM IPSUM Studio Introduction"
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#050505] px-5 pb-6 pt-24 sm:px-8 sm:pb-8 sm:pt-28 lg:px-12"
     >
       {/* Background Monochrome Architectural Visual + Signature Framing */}

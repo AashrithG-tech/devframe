@@ -115,7 +115,7 @@ export function Services() {
               </div>
               <div className="flex items-center justify-between border-t border-white/[0.13] px-3 py-2 font-mono-meta text-[9px] uppercase tracking-[0.2em] text-[#929292]">
                 <span>CAPABILITY {activePreview.number}</span>
-                <span>DEVFRAME</span>
+                <span>LOREM IPSUM</span>
               </div>
             </div>
           )}
