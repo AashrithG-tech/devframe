@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
 import { BRAND } from '../config/brand';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { FrameMarks, MagneticWrapper, SectionIdentifier } from './FramePrimitives';
@@ -194,21 +194,21 @@ export function Contact() {
           </form>
         )}
 
-        {/* Direct Email Reveal & Configurable Social Channels */}
+        {/* Direct Email & Contact Numbers */}
         <div className="mt-20 grid grid-cols-1 gap-8 border-t border-white/[0.13] pt-10 md:grid-cols-12">
           <div className="md:col-span-6">
             <p className="font-mono-meta text-[10px] uppercase tracking-[0.22em] text-[#666666]">
-              DIRECT STUDIO EMAIL {BRAND.emailIsPlaceholder ? '(CONFIGURABLE IN BRAND.TS)' : ''}
+              DIRECT STUDIO EMAIL
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <a
                 href={`mailto:${BRAND.email}`}
-                className="group inline-flex items-center gap-2 font-grotesk text-2xl font-medium tracking-tight text-[#F5F5F5] transition-colors hover:text-[#D9D9D9] sm:text-3xl"
+                className="group inline-flex items-center gap-2 font-grotesk text-xl font-medium tracking-tight text-[#F5F5F5] transition-colors hover:text-[#D9D9D9] sm:text-3xl"
               >
-                <span className="border-b border-white/25 pb-0.5 transition-colors group-hover:border-[#F5F5F5]">
+                <span className="break-all border-b border-white/25 pb-0.5 transition-colors group-hover:border-[#F5F5F5]">
                   {BRAND.email}
                 </span>
-                <ArrowUpRight className="h-5 w-5 text-[#929292] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F5F5]" />
+                <ArrowUpRight className="h-5 w-5 shrink-0 text-[#929292] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F5F5]" />
               </a>
 
               <button
@@ -225,27 +225,24 @@ export function Contact() {
 
           <div className="md:col-span-6">
             <p className="font-mono-meta text-[10px] uppercase tracking-[0.22em] text-[#666666]">
-              SOCIAL CHANNELS (CONFIGURABLE IN BRAND.TS)
+              DIRECT CONTACT NUMBERS
             </p>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {BRAND.socials.map((social) => (
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {BRAND.phones.map((phone) => (
                 <a
-                  key={social.label}
-                  href={social.href}
-                  onClick={(e) => {
-                    if (social.href === '#contact') e.preventDefault();
-                  }}
-                  className="group flex items-center justify-between border border-white/[0.13] bg-[#0D0D0D] px-4 py-3 transition-colors hover:border-white/35"
+                  key={phone.number}
+                  href={phone.href}
+                  className="group flex items-center justify-between border border-white/[0.13] bg-[#0D0D0D] px-4 py-3.5 transition-colors hover:border-white/35"
                 >
                   <div>
-                    <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#F5F5F5]">
-                      {social.label}
+                    <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#666666]">
+                      {phone.label}
                     </p>
-                    <p className="mt-0.5 font-sans-body text-xs text-[#929292]">
-                      {social.handle}
+                    <p className="mt-1 font-grotesk text-base font-medium tracking-wide text-[#F5F5F5]">
+                      {phone.number}
                     </p>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[#666666] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F5F5]" />
+                  <Phone className="h-4 w-4 text-[#666666] transition-transform duration-300 group-hover:scale-110 group-hover:text-[#F5F5F5]" />
                 </a>
               ))}
             </div>

@@ -73,15 +73,14 @@ export function MobileMenu({ isOpen, onClose, onNavigate }: MobileMenuProps) {
           {BRAND.email}
         </a>
         <div className="mt-4 flex flex-wrap gap-4 border-t border-white/[0.1] pt-3">
-          {BRAND.socials.map((social) => (
-            <button
-              key={social.label}
-              type="button"
-              onClick={() => onNavigate('contact')}
-              className="font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[#666666] hover:text-[#F5F5F5]"
+          {BRAND.phones.map((phone) => (
+            <a
+              key={phone.number}
+              href={phone.href}
+              className="font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[#929292] hover:text-[#F5F5F5]"
             >
-              {social.label}
-            </button>
+              {phone.number}
+            </a>
           ))}
         </div>
       </div>

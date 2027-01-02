@@ -104,6 +104,17 @@ export function Footer() {
               >
                 {BRAND.email}
               </a>
+              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 md:justify-end">
+                {BRAND.phones.map((phone) => (
+                  <a
+                    key={phone.number}
+                    href={phone.href}
+                    className="font-mono-meta text-[11px] tracking-[0.14em] text-[#929292] transition-colors hover:text-[#F5F5F5]"
+                  >
+                    {phone.number}
+                  </a>
+                ))}
+              </div>
             </div>
 
             <MagneticWrapper strength={0.25}>
