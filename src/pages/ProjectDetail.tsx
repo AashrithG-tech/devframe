@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { usePageTransition } from '../components/PageTransition';
 import { FrameMarks, MagneticWrapper, SectionIdentifier } from '../components/FramePrimitives';
+import { LiveSitePreview } from '../components/LiveSitePreview';
 import { Footer } from '../components/Footer';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
@@ -102,16 +103,27 @@ export function ProjectDetail() {
             </div>
           </header>
 
-          {/* Hero Cover Frame */}
+          {/* Interactive Live Preview / Cover Frame */}
           <div className="detail-reveal relative mt-12 border border-white/[0.13] bg-[#0D0D0D] p-3 sm:p-5">
             <FrameMarks size="lg" opacityClass="border-[#F5F5F5]/45" />
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#050505]">
-              <img
-                src={project.coverImage}
-                alt={project.coverAlt}
-                className="h-full w-full object-cover object-top grayscale contrast-110 transition-all duration-700 hover:grayscale-0 hover:contrast-100"
+            {project.liveUrl ? (
+              <LiveSitePreview
+                url={project.liveUrl}
+                title={project.title}
+                fallbackImage={project.coverImage}
+                fallbackAlt={project.coverAlt}
+                showViewportToggle
+                className="aspect-[16/10] min-h-[420px] w-full sm:min-h-[560px]"
               />
-            </div>
+            ) : (
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#050505]">
+                <img
+                  src={project.coverImage}
+                  alt={project.coverAlt}
+                  className="h-full w-full object-cover object-top grayscale contrast-110 transition-all duration-700 hover:grayscale-0 hover:contrast-100"
+                />
+              </div>
+            )}
           </div>
 
           {/* Overview & Objectives */}

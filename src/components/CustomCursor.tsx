@@ -39,6 +39,12 @@ export function CustomCursor() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
+      if (target.tagName === 'IFRAME') {
+        setIsVisible(false);
+        return;
+      }
+      if (!isVisible) setIsVisible(true);
+
       const labeledEl = target.closest<HTMLElement>('[data-cursor]');
       if (labeledEl) {
         const text = labeledEl.getAttribute('data-cursor') || '';
