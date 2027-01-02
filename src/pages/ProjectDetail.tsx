@@ -113,7 +113,8 @@ export function ProjectDetail() {
                 fallbackImage={project.coverImage}
                 fallbackAlt={project.coverAlt}
                 showViewportToggle
-                className="aspect-[16/10] min-h-[420px] w-full sm:min-h-[560px]"
+                viewportHeightClass="min-h-0 flex-1"
+                className="h-[440px] w-full sm:h-[580px] lg:h-[640px]"
               />
             ) : (
               <div className="aspect-[16/10] w-full overflow-hidden bg-[#050505]">

@@ -52,8 +52,11 @@ export function ProjectCard({ project, variant = 'horizontal' }: ProjectCardProp
           fallbackImage={project.coverImage}
           fallbackAlt={project.coverAlt}
           onOpenCaseStudy={handleOpenProject}
+          viewportHeightClass={
+            variant === 'horizontal' ? 'min-h-0 flex-1' : 'h-[260px] sm:h-[320px]'
+          }
           className={`relative z-10 my-4 w-full ${
-            variant === 'horizontal' ? 'min-h-0 flex-1' : 'aspect-[16/10]'
+            variant === 'horizontal' ? 'min-h-0 flex-1' : ''
           }`}
         />
       ) : (

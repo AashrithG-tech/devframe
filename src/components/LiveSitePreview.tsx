@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Lock, Maximize2, Monitor, Smartphone, Unlock } from 'lucide-react';
 import { useIsTouchDevice } from '../hooks/useMediaQuery';
+import { useLenis } from '../hooks/useLenis';
 
 interface LiveSitePreviewProps {
   url: string;
@@ -9,13 +10,15 @@ interface LiveSitePreviewProps {
   fallbackAlt: string;
   onOpenCaseStudy?: () => void;
   showViewportToggle?: boolean;
+  viewportHeightClass?: string;
   className?: string;
 }
 
 /**
  * Interactive scaled live website preview.
- * Desktop fine pointers can scroll directly inside the embedded site;
- * touch devices tap to engage scrolling so page swipe is never trapped.
+ * Uses an absolutely positioned scaled iframe wrapper so internal iframe sizing
+ * never alters parent layout height, and pauses outer Lenis scroll while hovered
+ * in live-scroll mode so the embedded site scrolls cleanly in place.
  */
 export function LiveSitePreview({
   url,
@@ -24,6 +27,7 @@ export function LiveSitePreview({
   fallbackAlt,
   onOpenCaseStudy,
   showViewportToggle = false,
+  viewportHeightClass = 'min-h-0 flex-1',
   className = '',
 }: LiveSitePreviewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -33,6 +37,10 @@ export function LiveSitePreview({
   const [scrollLocked, setScrollLocked] = useState(false);
   const [touchActive, setTouchActive] = useState(false);
   const isTouch = useIsTouchDevice();
+  const { stop, start } = useLenis();
+  const isScrollableNow = isTouch ? touchActive : !scrollLocked;
+  const isScrollableRef = useRef(isScrollableNow);
+  isScrollableRef.current = isScrollableNow;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -55,6 +63,36 @@ export function LiveSitePreview({
     setIframeLoaded(false);
   }, [url]);
 
+  // Synchronously block parent wheel/Lenis whenever pointer coordinates fall inside this preview frame
+  useEffect(() => {
+    if (isTouch) return;
+
+    const handleWindowWheel = (e: WheelEvent) => {
+      const el = containerRef.current;
+      if (!el || !isScrollableRef.current) return;
+      const rect = el.getBoundingClientRect();
+      const inside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+
+      if (inside) {
+        stop();
+        e.preventDefault();
+        e.stopPropagation();
+      } else {
+        start();
+      }
+    };
+
+    window.addEventListener('wheel', handleWindowWheel, { passive: false, capture: true });
+    return () => {
+      window.removeEventListener('wheel', handleWindowWheel, { capture: true });
+      start();
+    };
+  }, [isTouch, start, stop]);
+
   const targetWidth = viewportMode === 'mobile' ? 390 : 1440;
   const scale =
     viewportMode === 'mobile'
@@ -62,14 +100,12 @@ export function LiveSitePreview({
       : Math.max(0.18, containerSize.width / targetWidth);
 
   const iframeHeight = Math.max(320, Math.ceil(containerSize.height / scale));
-  const isScrollableNow = isTouch ? touchActive : !scrollLocked;
-
   const cleanHost = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
-    <div className={`flex flex-col border border-white/[0.13] bg-[#050505] ${className}`}>
+    <div className={`flex flex-col overflow-hidden border border-white/[0.13] bg-[#050505] ${className}`}>
       {/* Minimal Browser Chrome Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] bg-[#0A0A0A] px-3 py-2">
+      <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] bg-[#0A0A0A] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -140,7 +176,10 @@ export function LiveSitePreview({
           {onOpenCaseStudy && (
             <button
               type="button"
-              onClick={onOpenCaseStudy}
+              onClick={() => {
+                start();
+                onOpenCaseStudy();
+              }}
               aria-label={`Inspect ${title} case study`}
               className="inline-flex items-center gap-1 border border-white/[0.12] px-2 py-1 font-mono-meta text-[9px] uppercase tracking-[0.16em] text-[#D9D9D9] transition-colors hover:border-[#F5F5F5] hover:bg-[#F5F5F5] hover:text-[#050505]"
             >
@@ -161,13 +200,22 @@ export function LiveSitePreview({
         </div>
       </div>
 
-      {/* Live Scrollable Viewport */}
+      {/* Bounded Live Scrollable Viewport (iframe sits in absolute layer to prevent layout expansion) */}
       <div
         ref={containerRef}
+        onPointerEnter={() => {
+          if (!isTouch && isScrollableRef.current) stop();
+        }}
+        onMouseEnter={() => {
+          if (!isTouch && isScrollableRef.current) stop();
+        }}
+        onMouseLeave={() => {
+          if (!isTouch) start();
+        }}
         data-lenis-prevent={isScrollableNow ? '' : undefined}
         data-lenis-prevent-wheel={isScrollableNow ? '' : undefined}
         data-lenis-prevent-touch={isScrollableNow ? '' : undefined}
-        className="relative flex-1 overflow-hidden bg-[#050505]"
+        className={`relative w-full overflow-hidden overscroll-contain bg-[#050505] ${viewportHeightClass}`}
       >
         {/* Instant Fallback Visual while iframe loads */}
         <img
@@ -180,9 +228,9 @@ export function LiveSitePreview({
           }`}
         />
 
-        {/* Scaled Embedded Live Website */}
+        {/* Absolutely Bounded Scaled Embedded Website */}
         <div
-          className={`relative h-full w-full ${
+          className={`absolute inset-0 overflow-hidden ${
             viewportMode === 'mobile' ? 'flex justify-center bg-[#080808]' : ''
           }`}
         >
@@ -192,9 +240,10 @@ export function LiveSitePreview({
                 ? {
                     width: `${Math.round(targetWidth * scale)}px`,
                     height: '100%',
+                    position: 'relative',
                     overflow: 'hidden',
                   }
-                : { width: '100%', height: '100%', overflow: 'hidden' }
+                : { width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }
             }
             className={viewportMode === 'mobile' ? 'border-x border-white/[0.15]' : ''}
           >
@@ -209,7 +258,7 @@ export function LiveSitePreview({
                 transform: `scale(${scale})`,
                 transformOrigin: 'top left',
               }}
-              className={`border-0 bg-white transition-opacity duration-500 ${
+              className={`absolute left-0 top-0 border-0 bg-white transition-opacity duration-500 ${
                 iframeLoaded ? 'opacity-100' : 'opacity-0'
               } ${isScrollableNow ? 'pointer-events-auto' : 'pointer-events-none'}`}
             />
